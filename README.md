@@ -25,9 +25,6 @@ aws sts get-caller-identity
 # Create resources
 source aws-create-resources.sh
 
-# Associate Elastic IP (wait until instance has booted up)
-source aws-elastic-ip.sh
-
 # Optional: Associate Route53
 source aws-create-route53-record.sh
 
@@ -36,26 +33,6 @@ HOST_ENTRY=$(echo $WIREGUARD_HOSTNAME | cut -d '.' -f 1)
 echo -e "\nHost $HOST_ENTRY\n  # IP: $WIREGUARD_IP\n  HostName $WIREGUARD_HOSTNAME\n  HostKeyAlias $WIREGUARD_HOSTNAME\n  Port 443\n  User ec2-user" >> ~/.ssh/config
 echo -e "\nHost ${HOST_ENTRY}-forward\n  # IP: $WIREGUARD_IP\n  HostName $WIREGUARD_HOSTNAME\n  HostKeyAlias $WIREGUARD_HOSTNAME\n  Port 443\n  User ec2-user\n  ForwardAgent yes\n  DynamicForward localhost:1080\n  ExitOnForwardFailure yes" >> ~/.ssh/config
 ```
-
-### Manual
-
-- Choose desired region and create Elastic IP
-- Import your SSH keypair
-- Create a security group wireguard with inbound rules from any IP
-  - Allow incoming ssh (TCP 22 or eg TCP 443 if non default port)
-  - Allow UDP 443 for WireGuard.
-  - Allow UDP 60000-61000 for mosh
-  - Allow Custom ICMP Echo Request
-- Launch t4g.micro Amazon Linux 2 AMI (aarch64)
-  - Start with all defaults, but
-  - Assign Security Group
-  - Enable Instance auto-recovery
-  - Change Storage to Encrypted with default key (Advanced EBS option)
-  - Choose your existing imported keypair at launch
-- Go to Elastic IPs and associate your Elastic IP to the new instance
-  - Potentially set a route53 hostname
-- ssh into new instance (ssh ec2-user@AWS-IP)
-- Harden sshd_config and consider changing default ssh port
 
 # ssh into instance
 
